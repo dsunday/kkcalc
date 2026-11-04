@@ -20,6 +20,29 @@ For support, please contact benjamin.watts@gmail.com
 The major emphasis of this program is to provide **correct** results. I would be glad to be informed of any problems.
 Please consider citing the article [WATTS2014]_ when publishing work that utilises this calculation.
 
+Fork notes (faster Kramers-Kronig kernel)
+=========================================
+
+This fork (version ``0.8.4+fast1``) keeps the public API and results of KKcalc 0.8.4 and adds faster back-ends for the
+Kramers-Kronig integral. It is a drop-in replacement: the package is still called ``kkcalc``.
+
+- ``kk.KK_PP`` now dispatches to a re-formulated NumPy implementation (``kkcalc/kk_fast.py``): one matrix product
+  with about a third of the logarithms of the original, evaluated in chunks. The original is kept as ``kk.KK_PP_legacy``.
+- ``kk.KK_PP(..., backend=...)`` or the environment variable ``KKCALC_BACKEND`` select ``'numpy'`` (default),
+  ``'legacy'``, ``'jax'``, ``'jax-cpu'``, ``'jax-gpu'`` or ``'auto'`` (GPU only for large problems). The JAX back-end
+  (``kkcalc/kk_jax.py``) is optional (``pip install jax``), is imported lazily and switches on JAX's float64 mode.
+- ``data.calculate_asf`` is vectorised and memoised per stoichiometry (the original is ``data.calculate_asf_legacy``).
+- Typical speed-ups: 4-7x for a full ``kk_calculate_real`` call on one CPU core; up to 25x on a GPU for large
+  problems (N of about 10^3 or more). Accuracy: identical to upstream within about 4e-10 (absolute, in f1) between 100 and
+  2000 eV and about 1e-7 or better elsewhere above 30 eV; see ``benchmarks/RESULTS.md``. Below about 15 eV the fast form is slightly
+  less accurate than upstream.
+- Tests: ``python -m unittest discover -s tests -v`` (the golden files in ``tests/golden`` were generated from unmodified
+  upstream code).
+
+Install from a clone with ``pip install -e . --no-deps`` (add ``jax`` for the GPU back-end). To return to upstream:
+``pip uninstall kkcalc && pip install kkcalc``. All credit for the algorithm and the original software belongs to
+Benjamin Watts and Daniel J. Lauk (zlib/libpng licence, see ``LICENSE.txt``); please cite [WATTS2014]_.
+
 PYPI Installation
 =================
 

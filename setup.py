@@ -30,9 +30,10 @@ setup(
     long_description=long_description,
     long_description_content_type="text/x-rst",
     url="https://github.com/benajamin/kkcalc",
-    packages=find_packages(),
+    packages=find_packages(exclude=['tests', 'tests.*', 'benchmarks', 'benchmarks.*', 'prototypes', 'prototypes.*']),
     package_data={'kkcalc': ['*.json']},
     install_requires=['numpy', 'scipy'],
+    extras_require={'jax': ['jax']},   # optional GPU/accelerated backend (kkcalc.kk_jax)
     classifiers=(
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: zlib/libpng License  ",
