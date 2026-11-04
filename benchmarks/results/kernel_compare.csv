@@ -1,0 +1,5 @@
+case,backend,max_abs_diff_f1_in_window,max_abs_diff_f1_all,max_abs_diff_f2,n_points
+PS C8H8 (carbon edge),numpy,2.987405878229765e-10,7.52188924479924e-08,0.0,885
+PS C8H8 (carbon edge),jax-gpu,2.2373569663614035e-10,7.521889955341976e-08,0.0,885
+"Brewer SiO2 (hardest grid, N=1215)",numpy,2.192024339819909e-11,2.4081835192646395e-07,0.0,1345
+"Brewer SiO2 (hardest grid, N=1215)",jax-gpu,2.1973534103381098e-11,2.4081835192646395e-07,0.0,1345

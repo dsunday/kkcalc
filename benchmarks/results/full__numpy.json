@@ -1,0 +1,163 @@
+{
+ "rows": [
+  {
+   "set": "real",
+   "case": "PS_C8H8",
+   "formula": "C8H8",
+   "n_nearedge": 45,
+   "backend": "numpy",
+   "n_out": 885,
+   "min": 0.014490822097286582,
+   "median": 0.015097453026100993,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "PS_CH",
+   "formula": "CH",
+   "n_nearedge": 45,
+   "backend": "numpy",
+   "n_out": 612,
+   "min": 0.011090484913438559,
+   "median": 0.011342331999912858,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_C8H8O2",
+   "formula": "C8H8O2",
+   "n_nearedge": 37,
+   "backend": "numpy",
+   "n_out": 970,
+   "min": 0.020285753067582846,
+   "median": 0.020679898094385862,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_C10H10N2O",
+   "formula": "C10H10N2O",
+   "n_nearedge": 37,
+   "backend": "numpy",
+   "n_out": 1049,
+   "min": 0.0254944721236825,
+   "median": 0.029543892946094275,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_SiO2",
+   "formula": "SiO2",
+   "n_nearedge": 37,
+   "backend": "numpy",
+   "n_out": 1345,
+   "min": 0.0711404390167445,
+   "median": 0.07997660292312503,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_C20H30O5N3S",
+   "formula": "C20H30O5N3S",
+   "n_nearedge": 37,
+   "backend": "numpy",
+   "n_out": 1418,
+   "min": 0.020852226996794343,
+   "median": 0.02119354112073779,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n40",
+   "formula": "C8H8",
+   "n_nearedge": 40,
+   "backend": "numpy",
+   "n_out": 660,
+   "min": 0.011495054000988603,
+   "median": 0.011836590012535453,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n100",
+   "formula": "C8H8",
+   "n_nearedge": 100,
+   "backend": "numpy",
+   "n_out": 817,
+   "min": 0.01527247903868556,
+   "median": 0.015455938875675201,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n250",
+   "formula": "C8H8",
+   "n_nearedge": 250,
+   "backend": "numpy",
+   "n_out": 958,
+   "min": 0.022110980935394764,
+   "median": 0.022502865875139832,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n600",
+   "formula": "C8H8",
+   "n_nearedge": 600,
+   "backend": "numpy",
+   "n_out": 1306,
+   "min": 0.06058522406965494,
+   "median": 0.0624048700556159,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n1500",
+   "formula": "C8H8",
+   "n_nearedge": 1500,
+   "backend": "numpy",
+   "n_out": 2198,
+   "min": 0.17792912712320685,
+   "median": 0.18327022902667522,
+   "reps": 3
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n4000",
+   "formula": "C8H8",
+   "n_nearedge": 4000,
+   "backend": "numpy",
+   "n_out": 4631,
+   "min": 0.7553761200979352,
+   "median": 0.7639840499032289,
+   "reps": 3
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n8000",
+   "formula": "C8H8",
+   "n_nearedge": 8000,
+   "backend": "numpy",
+   "n_out": 8565,
+   "min": 2.5957703990861773,
+   "median": 2.5994013878516853,
+   "reps": 3
+  }
+ ],
+ "meta": {
+  "date": "2026-11-04 13:58",
+  "host": "glados",
+  "gpu": "Failed to parse device string on command line",
+  "jax": "0.10.0",
+  "numpy": "2.4.4",
+  "cpu_affinity": [
+   9
+  ],
+  "loadavg": [
+   5.091796875,
+   5.05615234375,
+   10.19580078125
+  ],
+  "cuda_visible_devices": ""
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "rows": [
+  {
+   "set": "real",
+   "case": "PS_C8H8",
+   "formula": "C8H8",
+   "n_nearedge": 45,
+   "backend": "jax-gpu",
+   "n_out": 885,
+   "min": 0.01615718798711896,
+   "median": 0.01701005594804883,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "PS_CH",
+   "formula": "CH",
+   "n_nearedge": 45,
+   "backend": "jax-gpu",
+   "n_out": 612,
+   "min": 0.011009521083906293,
+   "median": 0.01120837708003819,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_C8H8O2",
+   "formula": "C8H8O2",
+   "n_nearedge": 37,
+   "backend": "jax-gpu",
+   "n_out": 970,
+   "min": 0.019280922133475542,
+   "median": 0.020274617010727525,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_C10H10N2O",
+   "formula": "C10H10N2O",
+   "n_nearedge": 37,
+   "backend": "jax-gpu",
+   "n_out": 1049,
+   "min": 0.016902959905564785,
+   "median": 0.018046873854473233,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_SiO2",
+   "formula": "SiO2",
+   "n_nearedge": 37,
+   "backend": "jax-gpu",
+   "n_out": 1345,
+   "min": 0.02434797422029078,
+   "median": 0.026358423056080937,
+   "reps": 5
+  },
+  {
+   "set": "real",
+   "case": "Brewer_C20H30O5N3S",
+   "formula": "C20H30O5N3S",
+   "n_nearedge": 37,
+   "backend": "jax-gpu",
+   "n_out": 1418,
+   "min": 0.020400729961693287,
+   "median": 0.022266933927312493,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n40",
+   "formula": "C8H8",
+   "n_nearedge": 40,
+   "backend": "jax-gpu",
+   "n_out": 660,
+   "min": 0.011976361041888595,
+   "median": 0.012243283912539482,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n100",
+   "formula": "C8H8",
+   "n_nearedge": 100,
+   "backend": "jax-gpu",
+   "n_out": 817,
+   "min": 0.016052408143877983,
+   "median": 0.016377091174945235,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n250",
+   "formula": "C8H8",
+   "n_nearedge": 250,
+   "backend": "jax-gpu",
+   "n_out": 958,
+   "min": 0.014560735085979104,
+   "median": 0.01614454109221697,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n600",
+   "formula": "C8H8",
+   "n_nearedge": 600,
+   "backend": "jax-gpu",
+   "n_out": 1306,
+   "min": 0.020091140177100897,
+   "median": 0.02058732695877552,
+   "reps": 5
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n1500",
+   "formula": "C8H8",
+   "n_nearedge": 1500,
+   "backend": "jax-gpu",
+   "n_out": 2198,
+   "min": 0.021931390976533294,
+   "median": 0.023508188081905246,
+   "reps": 3
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n4000",
+   "formula": "C8H8",
+   "n_nearedge": 4000,
+   "backend": "jax-gpu",
+   "n_out": 4631,
+   "min": 0.08072784799151123,
+   "median": 0.08628193195909262,
+   "reps": 3
+  },
+  {
+   "set": "dense",
+   "case": "PS_C8H8_n8000",
+   "formula": "C8H8",
+   "n_nearedge": 8000,
+   "backend": "jax-gpu",
+   "n_out": 8565,
+   "min": 0.19122897903434932,
+   "median": 0.1920279050245881,
+   "reps": 3
+  }
+ ],
+ "meta": {
+  "date": "2026-11-04 13:59",
+  "host": "glados",
+  "gpu": "Quadro RTX 8000",
+  "jax": "0.10.0",
+  "numpy": "2.4.4",
+  "cpu_affinity": [
+   9,
+   14
+  ],
+  "loadavg": [
+   4.68359375,
+   4.96630859375,
+   9.9208984375
+  ],
+  "cuda_visible_devices": "0"
+ }
+}
