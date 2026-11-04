@@ -353,18 +353,8 @@ def convert_data(Data, FromType, ToType, Density=None, Formula_Mass=None):
 	return converted_data
 	
 	
-def calculate_asf(Stoichiometry):
-	"""Sum scattering factor data for a given chemical stoichiometry.
-	
-	Parameters
-	----------
-	Stoichiometry : a list of elemental symbol,number pairs
-	
-	Returns
-	-------
-	total_E: 1D numpy array listing the starting photon energies of the segments that the spectrum is broken up into.
-	total_Im_coeffs: nx5 numpy array in which each row lists the polynomial coefficients describing the shape of the spectrum in that segment.
-	"""
+def calculate_asf_legacy(Stoichiometry):
+	"""Original (pure-Python loop) implementation of `calculate_asf`; kept as a reference."""
 	logger.info("Calculate material scattering factor data from the given stoichiometry")
 	if len(Stoichiometry) == 0:
 		logger.error("No elements described by input.")
@@ -385,6 +375,44 @@ def calculate_asf(Stoichiometry):
 				counters[j] += ELEMENT_DATABASE[str(Stoichiometry[j][0])]['E'][counters[j]+1] == E
 			total_Im_coeffs[i,:] = sum_Im_coeffs
 		return total_E, total_Im_coeffs
+
+_ASF_CACHE = {}
+_ASF_CACHE_MAX = 256
+
+def calculate_asf(Stoichiometry):
+	"""Sum scattering factor data for a given chemical stoichiometry.
+	
+	Vectorised (one ``searchsorted`` per element) and memoised per stoichiometry; results
+	are identical to `calculate_asf_legacy`.
+	
+	Parameters
+	----------
+	Stoichiometry : a list of elemental symbol,number pairs
+	
+	Returns
+	-------
+	total_E: 1D numpy array listing the starting photon energies of the segments that the spectrum is broken up into.
+	total_Im_coeffs: nx5 numpy array in which each row lists the polynomial coefficients describing the shape of the spectrum in that segment.
+	"""
+	logger.info("Calculate material scattering factor data from the given stoichiometry")
+	if len(Stoichiometry) == 0:
+		logger.error("No elements described by input.")
+		return None
+	key = tuple((int(el), float(n)) for el, n in Stoichiometry)
+	hit = _ASF_CACHE.get(key)
+	if hit is None:
+		total_E = numpy.unique(numpy.concatenate([ELEMENT_DATABASE[str(el)]['E'] for el, n in Stoichiometry]))
+		seg_start = total_E[:-1]
+		total_Im_coeffs = numpy.zeros((len(total_E)-1, 5))
+		for el, n in Stoichiometry:  # same accumulation order as the original loop
+			Ej = ELEMENT_DATABASE[str(el)]['E']
+			Imj = ELEMENT_DATABASE[str(el)]['Im']
+			idx = numpy.clip(numpy.searchsorted(Ej, seg_start, side='right') - 1, 0, len(Ej) - 2)
+			total_Im_coeffs += n * Imj[idx, :]
+		if len(_ASF_CACHE) >= _ASF_CACHE_MAX:
+			_ASF_CACHE.clear()
+		hit = _ASF_CACHE[key] = (total_E, total_Im_coeffs)
+	return hit[0].copy(), hit[1].copy()
 
 def merge_spectra(NearEdge_Data, ASF_E, ASF_Data, merge_points=None, add_background=False, fix_distortions=False, plotting_extras=False):
 	"""Normalise the user-provided, near-edge data to the scattering factor data and combine them.

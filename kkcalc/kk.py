@@ -20,6 +20,7 @@ import math
 import numpy
 import os
 from . import data
+from . import kk_fast
 
 
 def calc_relativistic_correction(stoichiometry):
@@ -98,7 +99,7 @@ def KK_General_PP(Eval_Energy, Energy, imaginary_spectrum, orders, relativistic_
 	logger.debug("Done!")
 	return Integral / math.pi + relativistic_correction
 
-def KK_PP(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction):
+def KK_PP_legacy(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction):
 	"""Calculate Kramers-Kronig transform with "Piecewise Polynomial"
 	algorithm plus the Biggs and Lighthill extended data.
 
@@ -144,6 +145,50 @@ def KK_PP(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction):
 	KK_Re = (Symb_B-Symb_singularities) / (math.pi*Eval_Energy) + relativistic_correction
 	logger.debug("Done!")
 	return KK_Re
+
+# (E, node) pairs above which backend='auto' moves the transform to a GPU (measured crossover
+# on Quadro RTX 8000: ~1e6; below that numpy is as fast or faster)
+AUTO_GPU_MIN_PAIRS = 1500000
+
+
+def KK_PP(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction, backend=None):
+	"""Calculate Kramers-Kronig transform with "Piecewise Polynomial"
+	algorithm plus the Biggs and Lighthill extended data.
+
+	Dispatches to a fast implementation (same mathematics and pole conventions as the
+	original, see ``kk_fast``); the original code is kept as ``KK_PP_legacy``.
+
+	Parameters
+	----------
+	Eval_Energy, Energy, imaginary_spectrum, relativistic_correction :
+		As for ``KK_PP_legacy``.
+	backend : {None, 'numpy', 'legacy', 'auto', 'jax', 'jax-cpu', 'jax-gpu'}
+		``None`` uses the ``KKCALC_BACKEND`` environment variable, default ``'numpy'``.
+		``'auto'`` uses a GPU (via JAX) only for large problems, otherwise numpy.
+		Grids that the fast path does not support (non-increasing or duplicate
+		energies) silently use ``'legacy'``.
+	"""
+	if backend is None:
+		backend = os.environ.get('KKCALC_BACKEND', 'numpy').lower()
+	if backend == 'legacy' or not kk_fast.is_supported(numpy.asarray(Energy)):
+		return KK_PP_legacy(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction)
+	if backend == 'auto':
+		# GPU only pays off for large problems (launch/transfer-bound below ~1e6 pairs)
+		backend = 'numpy'
+		if numpy.size(Eval_Energy) * numpy.size(Energy) >= AUTO_GPU_MIN_PAIRS:
+			try:
+				from . import kk_jax
+				if kk_jax.has_gpu():
+					backend = 'jax-gpu'
+			except ImportError:
+				pass
+	if backend == 'numpy':
+		return kk_fast.KK_PP_numpy(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction)
+	if backend in ('jax', 'jax-cpu', 'jax-gpu'):
+		from . import kk_jax  # imported lazily: enables jax_enable_x64
+		device = {'jax': None, 'jax-cpu': 'cpu', 'jax-gpu': 'gpu'}[backend]
+		return kk_jax.KK_PP_jax(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction, device=device)
+	raise ValueError("unknown KK backend %r" % (backend,))
 
 def inv_KK_PP(Eval_Energy, Energy, real_spectrum):
 	"""Calculate Kramers-Kronig transform with "Piecewise Polynomial"
