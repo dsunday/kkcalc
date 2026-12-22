@@ -128,3 +128,48 @@ def KK_PP_jax(Eval_Energy, Energy, imaginary_spectrum, relativistic_correction,
             m = min(n_c, Eval.size - s)
             out[s:s + m] = numpy.asarray(r)[:m]
     return out[0] if scalar else out
+
+
+# ---------------------------------------------------------------------------
+# linear KK response (see kk_response.py): near-edge nodes, evaluation at the nodes
+# ---------------------------------------------------------------------------
+
+@jax.jit
+def _node_response_jit(E, xb):
+    """M_full (n, n): response of f1 at the n nodes E to the piecewise-linear near-edge values y
+    at all n nodes.  Every evaluation energy is a node (pole conventions as kernel_numpy);
+    ``xb`` is the last background node below E[0] (enters the pole term of the first row)."""
+    n = E.shape[0]
+    pi = math.pi
+    eye = jnp.eye(n, dtype=bool)
+    Lm = jnp.log(jnp.where(eye, 1.0, jnp.abs(E[None, :] - E[:, None])))
+    Lp = jnp.log(E[None, :] + E[:, None])
+    dLm = Lm[:, 1:] - Lm[:, :-1]
+    dLp = Lp[:, 1:] - Lp[:, :-1]
+    h = E[1:] - E[:-1]
+    e = E[:, None]
+    K0 = (-2.0 * e * h[None, :] + e ** 2 * (dLp - dLm)) / (pi * e)
+    K1 = -(dLp + dLm) / pi
+    w0, w1 = E / pi, 1.0 / pi
+    s = jnp.arange(n - 1)                          # segment i (i = 0..n-2): give back P_i dLm_i
+    K0 = K0.at[s, s].add(w0[s] * dLm[s, s])
+    K1 = K1.at[s, s].add(w1 * dLm[s, s])
+    r = jnp.arange(1, n)                           # segment i-1 (i = 1..n-1)
+    K0 = K0.at[r, r - 1].add(w0[r] * dLm[r, r - 1])
+    K1 = K1.at[r, r - 1].add(w1 * dLm[r, r - 1])
+    prev = jnp.where(s == 0, jnp.log(jnp.abs(xb - E[0])), Lm[s, jnp.clip(s - 1, 0, n - 1)])
+    nxt = Lm[s, s + 1]                             # interior pole term of segment i
+    K0 = K0.at[s, s].add(-w0[s] * (nxt - prev))
+    K1 = K1.at[s, s].add(-w1 * (nxt - prev))
+    M = jnp.zeros((n, n), dtype=E.dtype)
+    M = M.at[:, :-1].add(-K0 / h + K1 * (E[1:] / h))
+    M = M.at[:, 1:].add(K0 / h - K1 * (E[:-1] / h))
+    return M
+
+
+def node_response_jax(E, x_before_last, device=None):
+    """Device-resident M_full (n, n) float64 (a jax array on ``device``: 'cpu', 'gpu' or None)."""
+    if isinstance(device, str) or device is None:
+        device = get_device(device)
+    with jax.default_device(device):
+        return _node_response_jit(jnp.asarray(numpy.asarray(E, dtype=float)), float(x_before_last))
